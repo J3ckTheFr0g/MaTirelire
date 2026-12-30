@@ -184,6 +184,13 @@ tfoot td{font-weight:700;border-bottom:0}
 .check{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--ink);font-weight:500}
 .check input{width:18px;height:18px;accent-color:var(--brand)}
 .rowlist{display:grid;gap:10px}
+.accitem{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.acchead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:8px 14px;background:none;border:0;border-radius:14px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.acchead > span{min-width:0;overflow-wrap:anywhere}
+.acchead small{display:block;color:var(--muted);font-size:.82rem}
+.accitem.open .chev{transform:translateY(-1px) rotate(45deg)}
+.accbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;align-items:end;padding:2px 14px 14px}
+.accbody .acts{grid-column:1/-1;display:flex;justify-content:flex-end}
 .rowitem{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;align-items:end;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
 .rowitem .acts{display:flex;gap:6px;grid-column:1/-1;justify-content:flex-end}
 input[type=color]{padding:2px;height:40px;min-width:52px}
@@ -2724,7 +2731,7 @@ let S = null;
 const U = {tab:'synthese', month:new Date().getMonth()+1, year:new Date().getFullYear(), collapsed:{}, q:'', owner:'all', kind:'all', cat:'all', todo:false, late:false, plate:false,
            fileHandle:null, fileName:null, lastSaved:null, dirty:false, pending:null, needPerm:false, editing:null, notice:null};
 const FSA = typeof window.showOpenFilePicker === 'function';
-const APP_VERSION = '2.57', APP_DATE = '30 décembre 2026', APP_BUILD = '142b6c';
+const APP_VERSION = '2.58', APP_DATE = '30 décembre 2026', APP_BUILD = 'bc801a';
 const LS_KEY = 'budget-foyer:sauvegarde';
 const JSON_TYPES = [{description:'MaTirelire (JSON)', accept:{'application/json':['.json']}}];
 
@@ -3096,7 +3103,7 @@ function markSynced(name){
 function removeLocalCopy(id){ dropSrc(id); try{ localStorage.removeItem(spKey(id)); writeSpaces(readSpaces().filter(e => e.id !== id)); if(localStorage.getItem(ACT_KEY) === id) localStorage.removeItem(ACT_KEY); }catch{} }
 function resetSession(){
   clearTimeout(autosaveT);
-  Object.assign(U, {reloadDone:false, demo:false, tab:'synthese', kid:null, kidWizard:null, wizard:null, fileHandle:null, fileName:null, lastSaved:null, dirty:false, pending:null, needPerm:false, editing:null, notice:null, kidGoal:null, passageShown:false, updateAvail:null, noticeSrc:null, reload:false, syncCtx:null, prev:null, prevId:null, base:null, baseMod:null, conflict:null, hist:null});
+  Object.assign(U, {reloadDone:false, accEdit:null, demo:false, tab:'synthese', kid:null, kidWizard:null, wizard:null, fileHandle:null, fileName:null, lastSaved:null, dirty:false, pending:null, needPerm:false, editing:null, notice:null, kidGoal:null, passageShown:false, updateAvail:null, noticeSrc:null, reload:false, syncCtx:null, prev:null, prevId:null, base:null, baseMod:null, conflict:null, hist:null});
 }
 async function flushFile(){
   if(!U.fileHandle || !S || !U.dirty) return;
@@ -3760,7 +3767,7 @@ const HELP = {
     <ol><li><b>Exporte ton fichier</b> (Réglages › Données › Exporter) : la copie de secours est liée à l’icône installée.</li><li>Retire l’ancienne icône : appui long, puis « Supprimer l’app ».</li><li>Dans Safari, ouvre MaTirelire, puis Partager › « Sur l’écran d’accueil ».</li><li>Ouvre la nouvelle icône et rouvre ton fichier si besoin.</li></ol>
     <p class="note">« Suit la mascotte » : l’icône change avec ton choix. « Reste le cochon » : l’icône d’origine est conservée. L’icône de l’onglet du navigateur change tout de suite.</p>`},
   apropos:{title:'À propos', body:`<p>La version et le <b>build</b> identifient exactement la page qui tourne sur ton appareil. Si le build ne correspond pas à celui que je t’annonce, tu utilises une ancienne copie en mémoire.</p><p><b>Rechercher une mise à jour</b> compare ton build à celui de la page en ligne (ta demande ne contient aucune donnée). S’il est plus récent, « Mettre à jour » recharge la page sans toucher à tes données.</p><p class="note">Sur l’icône de l’écran d’accueil, exporte ton fichier avant de la supprimer et de la recréer.</p>`},
-  comptes:{title:'Comptes', body:`<p>Tes comptes bancaires. Le <b>compte de provision</b> reçoit les virements de chacun pour le budget commun et règle les dépenses.</p><p>Chaque ligne du budget peut être rattachée à un compte cible, ce qui alimente les virements à programmer.</p>`},
+  comptes:{title:'Comptes', body:`<p>Tes comptes bancaires. Le <b>compte de provision</b> reçoit les virements de chacun pour le budget commun et règle les dépenses.</p><p>Chaque ligne du budget peut être rattachée à un compte cible, ce qui alimente les virements à programmer.</p><p class="note">Appuie sur un compte pour changer son nom, sa banque ou son titulaire.</p>`},
   'prov-reglage':{title:'Compte provisions (réglage)', body:`<p>Affiche ou masque le bloc « Compte provisions » de la Synthèse. Masqué, les réglages de versement du salaire disparaissent aussi de Foyer.</p>`},
   cats:{title:'Catégories', body:`<p>Les familles qui regroupent tes lignes (Logement, Transports…). Tu peux les renommer, changer leur couleur et les réordonner. Supprimer une catégorie remet ses lignes dans « Divers ».</p>`},
   moyens:{title:'Moyens de paiement', body:`<p>Prélèvement, virement, chèque, carte… Chaque ligne en a un. Les lignes payées par carte ou en espèces sont étalées sur le mois dans le bloc Compte provisions.</p>`},
@@ -5215,6 +5222,21 @@ function pocketSplitHTML(m){
   const one = adults.find(a => a.id === payer);
   return one ? `<div class="grid2">${accField(one)}</div>` : '';
 }
+/* Comptes du foyer (onglet Foyer) : une ligne repliée par compte, un seul ouvert à la fois (U.accEdit) */
+const accSub = a => [a.bank, a.ownerId ? memberName(a.ownerId) : 'Commun', S.settings.commonAccountId === a.id ? 'compte de provision' : '', S.settings.potAccountId === a.id ? 'cagnotte' : ''].filter(Boolean).join(' · ');
+function accountsCardHTML(){
+  const accOwner = a => [['','Commun (compte joint)'],...byName(S.members).map(m => [m.id, m.name])].map(([v,l]) => `<option value="${esc(v)}" ${(a.ownerId||'')===v?'selected':''}>${esc(l)}</option>`).join('');
+  const accounts = S.accounts.map(a => { const open = U.accEdit === a.id; return `<div class="accitem ${open ? 'open' : ''}" data-acc="${esc(a.id)}">
+      <button type="button" class="acchead" data-act="acc-edit" data-id="${esc(a.id)}" aria-expanded="${open}"><span><b>${esc(a.name)}</b><small>${esc(accSub(a))}</small></span><i class="chev" aria-hidden="true"></i></button>
+      ${open ? `<div class="accbody"><label class="field">Nom du compte<input class="inp" data-b="acc:${a.id}:name" value="${esc(a.name)}"></label>
+        <label class="field">Banque<input class="inp" data-b="acc:${a.id}:bank" value="${esc(a.bank)}"></label>
+        <label class="field">Titulaire<select class="inp" data-b="acc:${a.id}:ownerId">${accOwner(a)}</select></label>
+        <div class="acts"><button class="btn danger small" data-act="del-acc" data-id="${a.id}">Supprimer</button></div></div>` : ''}</div>`; }).join('');
+  return `<section class="card" id="comptes"><h2>Comptes ${H('comptes')}</h2><p class="hint" style="margin-bottom:10px">Le compte de provision reçoit les virements de chacun.</p>
+      <label class="field" style="margin-bottom:12px">Compte de provision (reçoit les virements)<select class="inp" data-b="set:_:commonAccountId"><option value="">— aucun —</option>${byName(S.accounts).map(a => `<option value="${a.id}" ${S.settings.commonAccountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+      <label class="field" style="margin-bottom:12px">Compte de la cagnotte (où se trouve l’argent)<select class="inp" data-b="set:_:potAccountId"><option value="">— le compte de provision —</option>${byName(S.accounts).map(a => `<option value="${a.id}" ${S.settings.potAccountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select><small class="muted">Par défaut, la cagnotte est sur le compte de provision. Choisis un autre compte (un livret, par exemple) si l’argent de la cagnotte est ailleurs.</small></label>
+      <div class="rowlist">${accounts || '<p class="hint">Aucun compte.</p>'}</div><div style="margin-top:10px"><button class="btn" data-act="add-acc">Ajouter un compte</button></div></section>`;
+}
 function viewFoyer(){
   const d = S.settings.distribution, contrib = S.members.filter(m => m.contributes);
   const payerOpts = m => [['split','Partagé entre les adultes participants'],['common','Budget commun'],...byName(S.members.filter(x=>x.type==='adult')).map(x=>[x.id, x.name])]
@@ -5246,6 +5268,7 @@ function viewFoyer(){
   return `<section class="sect"><h2>Membres du foyer ${H('membres')}</h2><div class="rowlist">${members || '<p class="hint">Aucun membre.</p>'}</div>
       <div class="toolbar" style="margin-top:12px"><button class="btn" data-act="add-member" data-type="adult">Ajouter un adulte</button><button class="btn" data-act="add-member" data-type="child">Ajouter un enfant</button></div>
       <p class="note" style="margin-top:8px">Les autres revenus (primes, pensions, loyers perçus…) s’ajoutent comme lignes de type crédit dans l’onglet Budget, avec le membre concerné comme propriétaire.</p></section>
+    ${accountsCardHTML()}
     <section class="card"><h2>Répartition du budget commun ${H('repartition')}</h2><div class="form">
       ${MODES.map(([id,l,desc]) => `<label class="opt"><input type="radio" name="mode" data-b="dist:_:mode" value="${id}" ${d.mode===id?'checked':''}><span><b>${l}</b><small>${desc}</small></span></label>`).join('')}
       ${d.mode === 'equal_remainder' ? `<label class="check"><input type="checkbox" data-b="dist:_:includePersonal" ${d.includePersonal?'checked':''}> Égaliser après les dépenses personnelles (sinon avant)</label>` : ''}
@@ -5310,12 +5333,6 @@ function patchProv(id){
 /* ----- Réglages ----- */
 function viewReglages(){
   const L = currentLook();
-  const accOwner = a => [['','Commun (compte joint)'],...byName(S.members).map(m => [m.id, m.name])].map(([v,l]) => `<option value="${esc(v)}" ${(a.ownerId||'')===v?'selected':''}>${esc(l)}</option>`).join('');
-  const accounts = S.accounts.map(a => `<div class="rowitem">
-      <label class="field">Nom du compte<input class="inp" data-b="acc:${a.id}:name" value="${esc(a.name)}"></label>
-      <label class="field">Banque<input class="inp" data-b="acc:${a.id}:bank" value="${esc(a.bank)}"></label>
-      <label class="field">Titulaire<select class="inp" data-b="acc:${a.id}:ownerId">${accOwner(a)}</select></label>
-      <div class="acts"><button class="btn danger small" data-act="del-acc" data-id="${a.id}">Supprimer</button></div></div>`).join('');
   const cats = byName(S.categories).map((c,i) => `<div class="rowitem" style="grid-template-columns:1fr auto auto">
       <label class="field">Catégorie<input class="inp" data-b="cat:${c.id}:name" value="${esc(c.name)}"></label>
       <label class="field">Couleur<input class="inp" type="color" data-b="cat:${c.id}:color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#1E6B66')}"></label>
@@ -5350,10 +5367,7 @@ function viewReglages(){
         <div class="toolbar"><button type="button" class="btn" data-act="icon-regen">Régénérer l’icône</button></div>
         <small class="muted">L’icône suit ta mascotte et ton style. iOS ne la lit qu’à l’ajout à l’écran d’accueil : le bouton la recrée et t’explique comment remplacer l’ancienne.</small></div>
     </div></section>
-    <section class="card"><h2>Comptes ${H('comptes')}</h2><p class="hint" style="margin-bottom:10px">Le compte de provision reçoit les virements de chacun.</p>
-      <label class="field" style="margin-bottom:12px">Compte de provision (reçoit les virements)<select class="inp" data-b="set:_:commonAccountId"><option value="">— aucun —</option>${byName(S.accounts).map(a => `<option value="${a.id}" ${S.settings.commonAccountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
-      <label class="field" style="margin-bottom:12px">Compte de la cagnotte (où se trouve l’argent)<select class="inp" data-b="set:_:potAccountId"><option value="">— le compte de provision —</option>${byName(S.accounts).map(a => `<option value="${a.id}" ${S.settings.potAccountId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select><small class="muted">Par défaut, la cagnotte est sur le compte de provision. Choisis un autre compte (un livret, par exemple) si l’argent de la cagnotte est ailleurs.</small></label>
-      <div class="rowlist">${accounts}</div><div style="margin-top:10px"><button class="btn" data-act="add-acc">Ajouter un compte</button></div></section>
+    <section class="card"><h2>Comptes</h2><p class="hint" style="margin-bottom:10px">Les comptes sont maintenant dans l’onglet Foyer, avec les membres.</p><button type="button" class="btn" data-act="goto-accounts">Ouvrir les comptes</button></section>
     <section class="card"><h2>Compte provisions ${H('prov-reglage')}</h2><div class="form">
       <label class="check"><input type="checkbox" data-b="set:_:provisionBlock" ${provisionOn() ? 'checked' : ''}> Afficher le bloc « Compte provisions » dans la Synthèse</label>
       <p class="note">${provisionOn() ? 'Le bloc additionne les provisions de toutes les lignes (mensualité × mensualités reçues depuis leur date de départ). Il ne dépend pas d’un solde bancaire.' : 'Le bloc est masqué dans la Synthèse, ainsi que les réglages de versement du salaire dans Foyer.'}</p>
@@ -5900,7 +5914,9 @@ document.addEventListener('click', async e => {
       S.members = S.members.filter(x => x.id !== id);
       S.accounts.forEach(a => { if(a.ownerId === id) a.ownerId = null; });
       delete S.settings.distribution.custom[id]; syncAllPockets(S); touch(); break; }
-    case 'add-acc': S.accounts.push({id:uid(), name:'Nouveau compte', bank:'', ownerId:null}); touch(); break;
+    case 'add-acc': { const a = {id:uid(), name:'Nouveau compte', bank:'', ownerId:null}; S.accounts.push(a); U.accEdit = a.id; touch(); const i = $(`[data-b="acc:${a.id}:name"]`); if(i){ i.focus(); i.select(); } break; }
+    case 'acc-edit': U.accEdit = U.accEdit === id ? null : id; render(); focusQuiet($(`.acchead[data-id="${CSS.escape(id)}"]`)); break;
+    case 'goto-accounts': { U.tab = 'foyer'; U.back = null; render(); const c = $('#comptes'); if(c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - ($('.top') ? $('.top').offsetHeight : 0) - 24); break; }
     case 'del-acc':
       if(!confirm('Supprimer ce compte ? Les lignes qui l’utilisent n’auront plus de compte cible.')) break;
       S.lines.forEach(l => { if(l.accountId === id) l.accountId = null; });
@@ -6031,7 +6047,9 @@ function onBind(el, b){
   else if(k === 'set'){ if(f === 'backup' && !v) removeLocalCopy(S.id); S.settings[f] = (f === 'commonAccountId' || f === 'potAccountId') ? (v || null) : v; touch(f === 'currency' || f === 'commonAccountId' || f === 'potAccountId' || f === 'provisionBlock' ? true : false); }
   else if(k === 'acc'){
     const a = accById(id); if(!a) return;
-    a[f] = f === 'ownerId' ? (v || null) : String(v).trim(); touch(f === 'ownerId');
+    a[f] = f === 'ownerId' ? (v || null) : (String(v).trim() || (f === 'name' ? 'Compte' : '')); touch(f === 'ownerId');
+    const h = $(`.acchead[data-id="${CSS.escape(id)}"]`);   // l'en-tête replié et les listes suivent la saisie sans tout redessiner
+    if(h){ $('b', h).textContent = a.name; $('small', h).textContent = accSub(a); $$(`#comptes option[value="${CSS.escape(id)}"]`).forEach(o => { o.textContent = a.name; }); }
   }
   else if(k === 'cat'){ const c = S.categories.find(x => x.id === id); if(c){ c[f] = f === 'name' ? (String(v).trim() || 'Sans nom') : v; touch(false); } }
   else if(k === 'method'){ const m = S.settings.methods.find(x => x.id === id); if(m){ m.label = String(v).trim() || 'Sans nom'; touch(false); } }
