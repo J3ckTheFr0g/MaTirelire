@@ -303,6 +303,23 @@ dialog::backdrop{background:rgba(10,25,24,.55)}
 .accbtn{appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;font-weight:700;text-align:left;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .accrow.open .chev{transform:translateY(-1px) rotate(45deg)}
 .accdetail td{background:transparent;padding-top:0}
+.acctable td{vertical-align:top}
+.acctable small,.accdetail td{white-space:normal}
+/* Par compte sur petit écran : une carte par compte, le détail ouvert prolonge la carte */
+@media(max-width:760px){
+  .tw:has(.acctable){overflow-x:visible}
+  .acctable,.acctable tbody,.acctable tr,.acctable td{display:block;width:100%}
+  .acctable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .acctable tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--surface)}
+  .acctable tr td,.acctable tr:hover td{padding:4px 0;border:0;background:transparent}
+  .acctable .accbtn,.acctable .leaders span{overflow-wrap:anywhere;min-width:0}
+  .acctable .leaders b{white-space:nowrap}
+  .acctable td[data-label]::before{content:attr(data-label);float:left;margin-right:12px;font-size:.84rem;color:var(--muted);font-weight:600}
+  .acctable tr td[data-label="Solde"],.acctable tr:hover td[data-label="Solde"]{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:700}
+  .acctable .accbtn{width:100%;justify-content:space-between;min-height:32px}
+  .acctable tr.accrow.open{border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:0;padding-bottom:0}
+  .acctable tr.accdetail{border-top:0;border-radius:0 0 12px 12px;padding-top:0}
+}
 @keyframes flash{0%,60%{background:var(--surface2);box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
 .flash{animation:flash 1.8s ease-out;border-radius:10px}
 .catlines li > span{min-width:0;overflow-wrap:anywhere}
@@ -439,6 +456,7 @@ details.method[open] summary{margin-bottom:6px}
 .spend-row{display:flex;align-items:baseline;gap:8px;width:100%;background:none;border:0;text-align:left;padding:6px 0;cursor:pointer;font-size:.95rem}
 .spend-row .dots{flex:1}
 .linklike{background:none;border:0;padding:0 2px;color:var(--brand);font-weight:700;font-size:.8rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.seelink{padding:4px 2px;white-space:nowrap}
 .toast-undo{margin-left:12px;background:none;border:1px solid currentColor;border-radius:999px;color:inherit;padding:2px 12px;font-weight:700;cursor:pointer}
 
 @media(max-width:420px){nav.tabs button{font-size:.62rem;letter-spacing:-.01em;padding-left:0;padding-right:0}}
@@ -2674,7 +2692,7 @@ let S = null;
 const U = {tab:'synthese', month:new Date().getMonth()+1, collapsed:{}, q:'', owner:'all', kind:'all', cat:'all', todo:false, late:false, plate:false,
            fileHandle:null, fileName:null, lastSaved:null, dirty:false, pending:null, needPerm:false, editing:null, notice:null};
 const FSA = typeof window.showOpenFilePicker === 'function';
-const APP_VERSION = '2.54', APP_DATE = '7 novembre 2026', APP_BUILD = '5ee90b';
+const APP_VERSION = '2.55', APP_DATE = '30 décembre 2026', APP_BUILD = 'a8525c';
 const LS_KEY = 'budget-foyer:sauvegarde';
 const JSON_TYPES = [{description:'MaTirelire (JSON)', accept:{'application/json':['.json']}}];
 
@@ -3699,10 +3717,10 @@ const HELP = {
   conseils:{title:'Conseils', body:`<p>Des observations calculées sur tes propres chiffres : poids du logement, épargne, lignes à compléter, provisions, compte provisions…</p><p>Les repères (33 % pour le logement, 10 à 20 % d’épargne) sont indicatifs. Aucune donnée ne quitte l’appareil. Appuie sur un conseil pour aller à l’élément concerné.</p>`},
   idees:{title:'Pense à budgéter', body:`<p>Les gros achats ne préviennent pas. Les lisser sur leur durée de vie évite le coup dur.</p><p class="note">Exemple : 4 pneus à 400 € tous les 4 ans → 400 ÷ 48 mois ≈ 8,33 € à mettre de côté chaque mois.</p><p>« Ajouter au budget » préremplit la ligne ; indique ensuite la date du dernier achat pour suivre l’échéance dans Provisions.</p>`},
   budget:{title:'Budget', body:`<p>Toutes tes lignes de dépenses et de revenus, rangées par catégorie. Appuie sur une ligne pour la modifier.</p>
-    <ul><li>Les filtres (catégorie, propriétaire, type, « à compléter ») se combinent ; « Effacer les filtres » les remet à zéro.</li><li>La case à gauche d’une ligne l’inclut ou non dans le calcul.</li><li>Une ligne a un cycle (mensuel, annuel…), un jour, un compte et, si besoin, une répartition entre plusieurs comptes.</li><li>Un montant nul à chaque échéance est possible (frais remboursés par la banque, par exemple).</li></ul>`},
+    <ul><li>Les filtres (catégorie, propriétaire, type, « à compléter ») se combinent ; « Effacer les filtres » les remet à zéro.</li><li>La case à gauche d’une ligne l’inclut ou non dans le calcul.</li><li>Une ligne a un cycle (mensuel, annuel…), un jour, un compte et, si besoin, une répartition entre plusieurs comptes.</li><li>Un montant nul à chaque échéance est possible (frais remboursés par la banque, par exemple).</li><li><b>Voir la provision</b> : sur une ligne suivie dans Provisions, ouvre directement son suivi.</li></ul>`},
   membres:{title:'Membres du foyer', body:`<p>Chaque personne du foyer : adulte, adolescent ou enfant. Un adulte a un salaire et peut participer au budget commun. Un enfant peut recevoir de l’argent de poche, versé par un ou plusieurs adultes : une seule ligne répartie entre leurs comptes.</p><p class="note">Pour chaque contributeur : la date de versement du salaire et le mois qu’il finance.</p>`},
   provisions:{title:'Provisions', body:`<p>Les dépenses qui ne tombent pas tous les mois, avec pour chacune :</p>
-    <ul><li><b>Mensualité</b> mise de côté</li><li><b>Somme en cours</b> : mensualités reçues depuis la date de départ, arrondie à l’euro inférieur</li><li><b>Reste</b> à provisionner, ou <b>dépassement</b> d’objectif</li><li><b>Date de fin</b> : départ + cycle</li></ul>
+    <ul><li><b>Mensualité</b> mise de côté</li><li><b>Somme en cours</b> : mensualités reçues depuis la date de départ, arrondie à l’euro inférieur</li><li><b>Reste</b> à provisionner, ou <b>dépassement</b> d’objectif</li><li><b>Date de fin</b> : départ + cycle</li><li><b>Voir dans le budget</b> : retrouve la ligne dans l’onglet Budget, pour la modifier par exemple</li></ul>
     <p>La somme n’est jamais plafonnée. Quand tu règles une dépense, appuie sur <b>Payé</b> : paiement partiel (la ligne reste à compléter) ou final (le suivi repart, l’écart va dans la cagnotte).</p>`},
   donnees:{title:'Données', body:`<p>Tes données sont dans un fichier JSON sur ton appareil (<b>MaTirelire.json</b> par défaut), jamais envoyées sur Internet. Sur Chrome ou Edge, le fichier se met à jour automatiquement ; ailleurs, utilise « Exporter » puis « Ouvrir ».</p><p>Une copie de secours reste dans ce navigateur, au cas où.</p>`},
   apparence:{title:'Apparence', body:`<p>Personnalise MaTirelire sans toucher à tes chiffres.</p><ul><li><b>Skin</b> : les couleurs de l’appli (Tirelire, Océan, Forêt, Pastel, Minuit, Contraste élevé).</li><li><b>Mode</b> : clair, sombre, ou automatique selon ton appareil. Minuit est toujours sombre.</li><li><b>Mascotte</b> : cochon, toucan, écureuil, hibou ou renard. Elle se choisit indépendamment du skin et a ses propres répliques.</li></ul><p class="note">Ces choix sont enregistrés dans ton fichier.</p>`},
@@ -4838,11 +4856,11 @@ function accountsTableHTML(R){
   const ids = Object.keys(rows); if(!ids.length) return '<p class="hint">Aucune ligne rattachée à un compte.</p>';
   ids.sort((a,b) => accName(a).localeCompare(accName(b), 'fr'));
   const sub = t => `<small class="hint" style="display:block">${t}</small>`;
-  const table = `<div class="tw"><table><thead><tr><th>Compte</th><th>Débits</th><th>Crédits</th><th>Solde</th></tr></thead><tbody>${ids.map(id => {
+  const table = `<div class="tw"><table class="acctable"><thead><tr><th>Compte</th><th>Débits</th><th>Crédits</th><th>Solde</th></tr></thead><tbody>${ids.map(id => {
     const a = rows[id], isP = id === P, open = U.openAcc === id;
     const dTxt = (isP && a.give > 0.005 ? sub(`dont ${money(a.give)} remboursés aux autres comptes`) : '') + (a.tout > 0.005 ? sub(`dont ${money(a.tout)} virés vers d’autres comptes`) : '');
     const cTxt = (isP && a.recv > 0.005 ? sub(`dont ${money(a.recv)} virés par les membres`) : '') + (!isP && a.reimb > 0.005 ? sub(`remboursés par ${esc(accName(P))}`) : '') + (a.tin > 0.005 ? sub(`dont ${money(a.tin)} virés depuis le compte de revenus`) + (a.rest > 0.005 ? sub(`reste à vivre : ${money(a.rest)}`) : '') : '');
-    return `<tr class="accrow ${open ? 'open' : ''}"><td><button type="button" class="accbtn" data-act="acc-open" data-id="${esc(id)}" aria-expanded="${open}">${esc(accName(id))}<i class="chev" aria-hidden="true"></i></button>${isP ? sub('compte de provision') : ''}</td><td class="debit">${money(a.debit)}${dTxt}</td><td class="credit">${money(a.credit)}${cTxt}</td><td>${money(a.credit - a.debit)}</td></tr>` +
+    return `<tr class="accrow ${open ? 'open' : ''}"><td><button type="button" class="accbtn" data-act="acc-open" data-id="${esc(id)}" aria-expanded="${open}">${esc(accName(id))}<i class="chev" aria-hidden="true"></i></button>${isP ? sub('compte de provision') : ''}</td><td data-label="Débits" class="debit">${money(a.debit)}${dTxt}</td><td data-label="Crédits" class="credit">${money(a.credit)}${cTxt}</td><td data-label="Solde">${money(a.credit - a.debit)}</td></tr>` +
       (open ? `<tr class="accdetail"><td colspan="4">${accountDetailHTML(R, id, a)}</td></tr>` : ''); }).join('')}</tbody></table></div>`;
   const note = P && (rows[P].recv > 0.005 || rows[P].give > 0.005) ? `<p class="hint">Les membres virent leur part sur ${esc(accName(P))}, qui paie ses prélèvements puis rembourse les comptes ayant avancé des dépenses communes. Chaque membre alimente ses comptes personnels depuis le compte où arrive son revenu ; ce qui reste est viré sur son compte de reste à vivre.</p>` : '';
   return table + note;
@@ -4858,6 +4876,22 @@ function gotoLine(id){
     if(el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }
     setTimeout(() => openLine(id), 350);
   }, 60);
+}
+/* Passe d'une ligne à son pendant dans l'autre onglet (Budget <-> Provisions). Les filtres ne sont effacés que s'ils la masquent. */
+function jumpLine(id, tab){
+  const l = S.lines.find(x => x.id === id); if(!l) return;
+  const find = () => document.querySelector(tab === 'provisions' ? `[data-line="${CSS.escape(id)}"]` : `.line[data-id="${CSS.escape(id)}"]`);
+  U.back = null; U.tab = tab;
+  if(tab === 'budget') U.collapsed[l.catId] = false;
+  render();
+  if(!find()){
+    if(tab === 'provisions'){ U.pq = ''; U.plate = false; }
+    else { U.q = ''; U.owner = 'all'; U.kind = 'all'; U.cat = 'all'; U.todo = false; U.late = false; }
+    render();
+  }
+  const el = find(); if(!el) return;
+  el.scrollIntoView({block:'center'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
+  focusQuiet(el.querySelector('[data-act="see-prov"], [data-act="see-budget"]'));
 }
 function backBarHTML(){ return U.back ? `<div class="banner"><span>Tu viens de la synthèse.</span><button class="btn small" data-act="back-synth">← Retour à la synthèse</button></div>` : ''; }
 
@@ -5038,7 +5072,7 @@ function listHTML(){
   const match = l => (U.owner === 'all' || lineOwners(l).includes(U.owner)) && (U.kind === 'all' || l.kind === U.kind) && (!U.cat || U.cat === 'all' || l.catId === U.cat) &&
     (!q || advNorm(l.name).includes(q) || advNorm(catById(l.catId).name).includes(q)) && (!U.todo || (l.active && l.amount === 0 && !l.zero && !l.envelope)) && (!U.late || isLateLine(l));
   let html = '', shown = 0, sumD = 0, sumC = 0;
-  ENV_CAND = new Set(envelopeCandidates(S).map(l => l.id));
+  ENV_CAND = new Set(envelopeCandidates(S).map(l => l.id)); PROV_SET = new Set(provLines().map(l => l.id));
   if(U.sort === 'date') return dateListHTML(match, filtering);
   byName(S.categories).forEach(c => {
     const all = S.lines.filter(l => l.catId === c.id), lines = all.filter(match);
@@ -5091,7 +5125,7 @@ function splitText(l){
   const tot = l.split.reduce((a, p) => a + p.pct, 0) || 1;
   return l.split.map(p => `${Math.round(p.pct * 100 / tot)} % ${p.accountId ? accName(p.accountId) : memberName(p.ownerId)}`).join(' · ');
 }
-let ENV_CAND = new Set();
+let ENV_CAND = new Set(), PROV_SET = new Set();
 function nextInfo(l){
   const nx = lineNextDate(l, new Date(), NX_CLK || provisionClock(S)); let txt = '', cls = '';
   if(nx.kind === 'variable') return {nx, txt:'Variable', cls:'var'};
@@ -5111,7 +5145,8 @@ function lineRow(l, showCat){
   const metas = [l.plan ? '' : cycleLabel(c) + (l.day && c.unit !== 'day' && c.unit !== 'week' ? `, le ${l.day}` : ''), methodLabel(l.method),
     parts ? splitText(l) : (l.accountId ? accName(l.accountId) : ''), !parts && l.ownerId !== 'common' ? memberName(l.ownerId) : '',
     l.zero ? 'montant nul à chaque échéance' : '', l.envelope ? 'enveloppe' : '', l.plan ? `en ${l.plan.n} fois · ${planYM(l.plan.start, 0).toLowerCase()} → ${planYM(l.plan.start, l.plan.n - 1).toLowerCase()}` : '', l.auto === 'pocket' ? 'géré dans Foyer' : '']
-    .filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('') + (ENV_CAND.has(l.id) ? `<button type="button" class="linklike" data-act="env-convert" data-id="${esc(l.id)}">Suivre au fil du mois</button>` : '');
+    .filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('') + (ENV_CAND.has(l.id) ? `<button type="button" class="linklike" data-act="env-convert" data-id="${esc(l.id)}">Suivre au fil du mois</button>` : '')
+    + (PROV_SET.has(l.id) ? `<button type="button" class="linklike seelink" data-act="see-prov" data-id="${esc(l.id)}" aria-label="Voir la provision : ${esc(l.name)}">Voir la provision →</button>` : '');
   const ni = nextInfo(l), dateChip = ni.txt ? `<span class="ldate ${ni.cls}">${esc(ni.txt)}</span>` : '';
   const empty = l.amount === 0 && !l.zero && !l.envelope, tbd = l.amount === 0 && !!l.envelope, fixedL = tbd && (l.funds || []).length > 0, sum = (l.amount === 0 || !l.active) ? null : lineSummary(l);
   return `<div class="line ${l.active?'':'off'}" data-act="edit-line" data-id="${l.id}" role="button" tabindex="0" aria-label="Modifier ${esc(l.name)}">
@@ -5204,7 +5239,7 @@ function provListHTML(){
   const all = provLines(), clk = provisionClock(S), tot = provTotals(clk); NX_CLK = clk; const lines = all.filter(provMatch), filtering = !!(U.pq || '').trim() || U.plate;
   if(!all.length) return '<p class="hint">Aucune ligne concernée. Les lignes annuelles, trimestrielles, etc. apparaissent ici automatiquement.</p>';
   if(!lines.length) return U.plate && !(U.pq || '').trim() ? '<p class="hint">Aucune échéance dépassée : tout est à jour.</p>' : `<p class="hint">Aucune ligne ne correspond aux filtres.</p>`;
-  const rows = lines.map(l => { const p = provInfo(l, undefined, clk); return `<tr data-line="${esc(l.id)}"><td data-label="Ligne">${esc(l.name)}<br><small class="muted">${esc(cycleLabel(l.cycle))}${p.paid > 0 ? ` · <span class="debit">partiel : ${money(p.paid)} payés, reste ${money(p.toPay)}</span>` : ''}</small></td>
+  const rows = lines.map(l => { const p = provInfo(l, undefined, clk); return `<tr data-line="${esc(l.id)}"><td data-label="Ligne">${esc(l.name)}<br><small class="muted">${esc(cycleLabel(l.cycle))}${p.paid > 0 ? ` · <span class="debit">partiel : ${money(p.paid)} payés, reste ${money(p.toPay)}</span>` : ''}</small><br><button type="button" class="linklike seelink" data-act="see-budget" data-id="${esc(l.id)}" aria-label="Voir dans le budget : ${esc(l.name)}">Voir dans le budget →</button></td>
     <td data-label="Mensualité" data-cell="mens:${l.id}">${money(p.mens)}</td>
     <td data-label="Coût ou objectif" data-cell="goal:${l.id}">${money(p.goal)}</td>
     <td data-label="Somme en cours" data-cell="sum:${l.id}">${dashIf(p, p.reserved)}</td>
@@ -5606,6 +5641,8 @@ document.addEventListener('click', async e => {
     case 'sort': U.sort = t.dataset.v === 'date' ? 'date' : 'cat'; render(); break;
     case 'acc-open': U.openAcc = (U.openAcc === id) ? null : id; render(); break;
     case 'goto-line': gotoLine(id); break;
+    case 'see-prov': jumpLine(id, 'provisions'); break;
+    case 'see-budget': jumpLine(id, 'budget'); break;
     case 'back-synth': U.tab = 'synthese'; U.back = null; U.pq = ''; render(); window.scrollTo(0, 0); break;
     case 'cat-open': U.openCat = (U.openCat === id) ? null : id; render(); break;
     case 'help': openPop(t, id); break;
